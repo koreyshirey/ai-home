@@ -1,0 +1,13 @@
+{
+  "timezone": "America/Los_Angeles",
+  "rules": [
+    {
+      "id": "quiet-hours",
+      "why": "they are asleep; nothing changes overnight",
+      "who": ["claude", "unattended", "push"],
+      "templates": ["*"],
+      "from": "21:00",
+      "to": "08:00"
+    }
+  ]
+}

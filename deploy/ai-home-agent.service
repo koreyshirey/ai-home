@@ -1,0 +1,31 @@
+# AI Home agent as a systemd user service.
+#
+#   mkdir -p ~/.config/systemd/user ~/.config/ai-home
+#   cp deploy/agent.env.example ~/.config/ai-home/agent.env   # edit, chmod 600
+#   cp deploy/ai-home-agent.service ~/.config/systemd/user/
+#   # edit WorkingDirectory / ExecStart below if the repo is not at ~/ai-home
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now ai-home-agent
+#   sudo loginctl enable-linger "$USER"    # keep it running while logged out
+#
+# Logs: journalctl --user -u ai-home-agent -f
+[Unit]
+Description=AI Home agent (hosts Claude Code / Codex sessions for the AI Home hub)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/ai-home/agent
+EnvironmentFile=%h/.config/ai-home/agent.env
+# A login shell, so PATH matches your terminal: the agent runs `claude`,
+# `codex`, git and your tools from it.
+ExecStart=/bin/bash -lc 'exec node agent.mjs'
+Restart=always
+RestartSec=5
+# Stopping the agent ends the sessions it hosts; let them close cleanly.
+KillMode=mixed
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target

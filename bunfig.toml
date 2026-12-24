@@ -1,0 +1,4 @@
+# `bun test` runs the hub's tests only. agent/ tests run under node
+# (node --test agent/...): they fake $HOME, which Bun's os.homedir() ignores.
+[test]
+root = "server"

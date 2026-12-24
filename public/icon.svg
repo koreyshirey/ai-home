@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b0f14"/>
+      <stop offset="1" stop-color="#161e28"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#g)"/>
+  <!-- roof: home -->
+  <path d="M16.5 42 L32 17.5 L47.5 42" fill="none" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- floor -->
+  <path d="M23 50.5 H41" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round"/>
+  <!-- spark: the AI -->
+  <path d="M32 31 L33.6 36.4 L39 38 L33.6 39.6 L32 45 L30.4 39.6 L25 38 L30.4 36.4 Z" fill="#e4e4e7"/>
+</svg>

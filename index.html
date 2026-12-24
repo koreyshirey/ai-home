@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0f14" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <!-- No "black-translucent" status bar: on iOS 26 it makes the home-screen
+         app's viewport one status bar (62pt) short, leaving a dead strip under
+         the composer, and iOS 26.1+ paints a blur gradient over the header.
+         Without it the page starts below an opaque bar tinted by theme-color
+         and env(safe-area-inset-top) is 0. Measured on an iPhone 2026-10-25:
+         screen 874, innerHeight 812, safe-top 62. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <!-- iOS ignores SVG here; a 180px opaque PNG is what the home screen uses. -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="AI Home" />
+    <title>AI Home</title>
+  </head>
+  <body class="bg-surface text-zinc-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

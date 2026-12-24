@@ -1,0 +1,75 @@
+# AI Home on one server: the hub and an agent, from the published images
+# (ghcr.io, built by .github/workflows/images.yml). In an empty folder:
+#   curl -fsSLO https://raw.githubusercontent.com/koreyshirey/ai-home/main/deploy/docker-compose.yml
+#   echo "AIHOME_AGENT_TOKEN=$(openssl rand -hex 32)" > .env
+#   docker compose up -d
+# Building from a checkout instead: add -f deploy/docker-compose.build.yml.
+# Then open http://localhost:8893, create your account and sign the machine in
+# to Claude or Codex under Settings → Accounts (docs/INSTALL.md).
+# Agents on other machines: start only the hub (`... up -d ai-home`) or keep
+# both; every agent shows up as its own machine.
+services:
+  ai-home:
+    container_name: ai-home
+    image: ${AIHOME_IMAGES:-ghcr.io/koreyshirey}/ai-home:${AIHOME_VERSION:-latest}
+    restart: unless-stopped
+    ports:
+      # Bind to one address (e.g. "127.0.0.1:8893:8893" behind a reverse
+      # proxy, or your LAN / VPN address). Never expose it to the internet.
+      - "8893:8893"
+    environment:
+      # Shared secret every agent presents. Required: empty = no agent can connect.
+      - AIHOME_AGENT_TOKEN=${AIHOME_AGENT_TOKEN:?set AIHOME_AGENT_TOKEN in .env}
+      # The hostname you open the app on. Passkeys are bound to it.
+      # localhost works over plain http; anything else needs HTTPS.
+      - AIHOME_RP_ID=${AIHOME_RP_ID:-localhost}
+      # Set when the browser URL is not https://<AIHOME_RP_ID> (a port, or http
+      # on localhost), e.g. https://ai.example.com:8443
+      - AIHOME_ORIGIN=${AIHOME_ORIGIN:-}
+      # Day boundaries on the Usage page and dates in summaries.
+      - AIHOME_TZ=${AIHOME_TZ:-UTC}
+      # First run: nobody can claim the account without the setup code the hub
+      # prints in its log (docker logs ai-home). Or create the account here:
+      - AIHOME_ADMIN_USER=${AIHOME_ADMIN_USER:-}
+      - AIHOME_ADMIN_PASSWORD=${AIHOME_ADMIN_PASSWORD:-}
+      # OpenID Connect sign-in (or set it up in Settings → Plugins). Redirect
+      # URI to register at the provider: <your AI Home URL>/auth/oidc/callback
+      - AIHOME_OIDC_ISSUER=${AIHOME_OIDC_ISSUER:-}
+      - AIHOME_OIDC_CLIENT_ID=${AIHOME_OIDC_CLIENT_ID:-}
+      - AIHOME_OIDC_CLIENT_SECRET=${AIHOME_OIDC_CLIENT_SECRET:-}
+      - AIHOME_OIDC_ALLOWED_USERS=${AIHOME_OIDC_ALLOWED_USERS:-}
+      # Optional deployment config (docs/CONFIGURATION.md). Default
+      # /appdata/config.json, i.e. deploy/data/config.json here.
+      # - AIHOME_CONFIG=/appdata/config.json
+    volumes:
+      # Accounts, passkeys, the archive and transcripts. Back this up.
+      - ./data:/appdata
+      # Optional: bare git repos, read-only, for the Commits page.
+      # - /srv/git:/git:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8893/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # The agent: hosts sessions on this server, inside its own container.
+  agent:
+    container_name: ai-home-agent
+    image: ${AIHOME_IMAGES:-ghcr.io/koreyshirey}/ai-home-agent:${AIHOME_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      - ai-home
+    environment:
+      - AIHOME_HUB_URL=ws://ai-home:8893/ws/agent
+      - AIHOME_AGENT_TOKEN=${AIHOME_AGENT_TOKEN:?set AIHOME_AGENT_TOKEN in .env}
+      # The name this machine shows under in the app.
+      - AIHOME_MACHINE=${AIHOME_MACHINE:-server}
+    volumes:
+      # Logins, Settings state and ~/projects (where sessions start). Back it up.
+      - agent-home:/home/node
+      # Or work on a folder of the host instead (owned by uid 1000):
+      # - /srv/projects:/home/node/projects
+
+volumes:
+  agent-home:

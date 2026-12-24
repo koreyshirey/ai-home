@@ -1,0 +1,67 @@
+{
+  "owner": "Sam",
+  "timeZone": "Europe/Berlin",
+  "defaultMachine": "workstation",
+  "projectsDir": "projects",
+  "pathRepos": {
+    "notes": "notes",
+    "dotfiles": ".dotfiles"
+  },
+  "metaRepos": [
+    "notes",
+    "dotfiles"
+  ],
+  "ownHosts": [
+    "home.example.com",
+    "lan"
+  ],
+  "repoEfforts": {
+    "shop": "Online shop",
+    "shop-api": "Online shop",
+    "blog": "Blog"
+  },
+  "labelEfforts": {
+    "shop": "Online shop"
+  },
+  "effortSkills": {
+    "Online shop": "/shop"
+  },
+  "areaSkills": {
+    "payments": "/shop"
+  },
+  "plugins": {
+    "git": {
+      "enabled": true,
+      "islHost": ""
+    },
+    "dictation": {
+      "enabled": false,
+      "host": "127.0.0.1",
+      "port": 10300
+    },
+    "tasks": {
+      "enabled": false,
+      "url": "http://127.0.0.1:3456",
+      "frontendUrl": "https://tasks.example.com",
+      "project": 1,
+      "needsLabel": "needs-human"
+    },
+    "deploys": {
+      "enabled": false,
+      "repo": "infra",
+      "templatesPath": "semaphore/templates.yml",
+      "runnablePath": "semaphore/runnable.txt",
+      "semaphoreUrl": "http://127.0.0.1:3000",
+      "mcpServer": "infra",
+      "runnerName": "the deploy host",
+      "schedulesPath": "",
+      "ownerIdentity": "owner"
+    },
+    "sso": {
+      "enabled": false,
+      "publicUrl": "https://auth.example.com",
+      "cookie": "auth_session",
+      "label": "Sign in with SSO"
+    }
+  }
+}

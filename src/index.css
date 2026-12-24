@@ -1,0 +1,304 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+/* The document itself never scrolls: on iOS a touch on a non-scrolling area
+   (header, footer, composer) would otherwise rubber-band the whole app.
+   Only elements with overflow-y-auto move, and they don't chain to the page. */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  @apply bg-surface text-zinc-100 antialiased;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  touch-action: none;
+}
+
+/* The app is pinned to the VISUAL viewport. App.tsx keeps --vvh/--vvt at
+   visualViewport.height/offsetTop, so when the iOS keyboard opens the app
+   shrinks to the space above it and follows the viewport up instead of the
+   header sliding off the top and the send button under the keyboard. */
+#root {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--vvt, 0px);
+  height: var(--vvh, 100dvh);
+  overflow: hidden;
+}
+
+/* Home-indicator inset lives in the composer only, and only while the
+   keyboard is closed (the keyboard covers that area anyway). */
+.kb-inset {
+  padding-bottom: var(--kb-inset, env(safe-area-inset-bottom));
+}
+
+/* iOS zooms the page when a focused field is under 16px and never zooms back. */
+@media (max-width: 640px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+.overflow-y-auto,
+.overflow-auto,
+textarea,
+.xterm-viewport {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+/* A vertical pane never pans sideways. overflow-y:auto silently makes
+   overflow-x auto too, so one long URL or path let the whole chat slide
+   left and right on the phone. Wide code blocks and tables keep their own
+   horizontal scroll box (.md pre, .md-table). */
+.overflow-y-auto {
+  overflow-x: hidden;
+}
+
+/* The session header floats over the conversation. Its backing is blurred
+   and nearly opaque, and both the blur and the tint fade out over the 24px
+   under it (a mask, so there is no edge), so messages slide beneath it the
+   way they slide under iOS's own bars. */
+.head-glass {
+  position: absolute;
+  inset: 0 0 -24px 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, theme("colors.surface / 92%") calc(100% - 24px), theme("colors.surface / 0%"));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}
+
+/* A session's conversation fades in once its messages are loaded. */
+.fade-in {
+  animation: fade-in 0.18s ease-out;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-in {
+    animation: none;
+  }
+}
+
+@layer components {
+  .inp {
+    @apply w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-body text-zinc-100 placeholder:text-zinc-500 outline-none focus:border-amber-500/60;
+  }
+  .btn {
+    @apply rounded-md border border-zinc-700 bg-zinc-800/80 px-3 py-1.5 text-body text-zinc-200 hover:bg-zinc-700/80 disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply rounded-md bg-amber-500 px-3 py-1.5 text-body font-medium text-black hover:bg-amber-400 disabled:opacity-50;
+  }
+  /* Touch target: on a finger (coarse pointer) at least 40px each way, so
+     the small text controls desktop wants stay hittable on the phone.
+     Desktop layout is unchanged. */
+  .tap {
+    @apply inline-flex items-center justify-center;
+  }
+  @media (pointer: coarse) {
+    .tap {
+      min-height: 40px;
+      min-width: 40px;
+    }
+  }
+  /* The PWA draws under the iPhone status bar (black-translucent); every
+     top-level column starts below it and the footers clear the home bar. */
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+.md > :first-child {
+  margin-top: 0;
+}
+.md > :last-child {
+  margin-bottom: 0;
+}
+.md p,
+.md ul,
+.md ol,
+.md pre,
+.md blockquote,
+.md table {
+  @apply my-2;
+}
+.md ul {
+  @apply list-disc pl-5;
+}
+.md ol {
+  @apply list-decimal pl-5;
+}
+.md li {
+  @apply my-0.5;
+}
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  @apply font-semibold mt-4 mb-2 text-zinc-100;
+}
+.md h1 {
+  @apply text-lg;
+}
+.md h2 {
+  @apply text-title;
+}
+.md h3 {
+  @apply text-body uppercase tracking-wide text-zinc-300;
+}
+.md code {
+  @apply font-mono text-[0.85em] bg-zinc-800/80 rounded px-1 py-0.5 text-amber-200;
+}
+.md pre {
+  @apply relative bg-zinc-900 border border-zinc-800 rounded-lg p-3 overflow-x-auto text-ui leading-5;
+}
+/* Copy button Markdown.tsx adds to each code block: shown on hover, always on touch. */
+.md-copy {
+  @apply absolute top-1.5 right-1.5 rounded border border-zinc-700 bg-zinc-800/90 px-1.5 py-0.5 font-sans text-small text-zinc-300 opacity-0 transition-opacity hover:text-zinc-50;
+}
+.md pre:hover .md-copy,
+.md-copy:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .md-copy {
+    opacity: 0.8;
+  }
+}
+.md pre code {
+  @apply bg-transparent p-0 text-zinc-200;
+}
+.md a {
+  @apply text-sky-400 underline underline-offset-2;
+}
+.md blockquote {
+  @apply border-l-2 border-zinc-700 pl-3 text-zinc-400;
+}
+.md table {
+  @apply text-ui border-collapse;
+}
+.md-table {
+  @apply my-2 overflow-x-auto scroll-thin;
+}
+.md-table > table {
+  @apply my-0;
+}
+/* In its scroll box a table may be wider than the column, so columns never
+   squeeze to one word per line: headers stay on one line, cells get room. */
+.md-table th {
+  white-space: nowrap;
+}
+.md-table td {
+  min-width: 6rem;
+}
+/* The chat is a size container; when it is wide, a code block or table that
+   overflows the prose column (Markdown.tsx marks it .md-wide) widens to up to
+   64rem, centred on the column, instead of scrolling sideways. */
+.chat {
+  container-type: inline-size;
+  /* Long unbroken tokens (URLs, paths, hashes) wrap instead of being clipped
+     at the edge. break-word, not anywhere: it leaves min-content alone, so
+     table columns don't squeeze to one character. */
+  overflow-wrap: break-word;
+}
+@container (min-width: 60rem) {
+  .chat .md > .md-wide {
+    margin-inline: calc((min(100cqw - 3rem, 64rem) - 100%) / -2);
+  }
+}
+.md th,
+.md td {
+  @apply border border-zinc-800 px-2 py-1 align-top;
+}
+.md th {
+  @apply bg-zinc-900 text-left;
+}
+.md hr {
+  @apply border-zinc-800 my-3;
+}
+.md img {
+  @apply max-w-full rounded;
+}
+
+/* Smartlog rows (Smartlog.tsx): chips beside the subject only when wide. */
+.slog {
+  container-type: inline-size;
+}
+.slog-chips-top {
+  display: none;
+}
+.slog-chips-sub {
+  display: inline-flex;
+}
+@container (min-width: 36rem) {
+  .slog-chips-top {
+    display: inline-flex;
+  }
+  .slog-chips-sub {
+    display: none;
+  }
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  @apply bg-zinc-800 rounded;
+}
+
+mark {
+  @apply bg-amber-500/30 text-amber-100 rounded px-0.5;
+}
+
+/* Vikunja task HTML (Tasks.tsx TaskHtml): TipTap checklists as boxes. */
+.task-html ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.25rem;
+}
+.task-html li.tk {
+  position: relative;
+  padding-left: 1.4rem;
+}
+.task-html li.tk::before {
+  content: "☐";
+  position: absolute;
+  left: 0;
+  color: rgb(113 113 122);
+}
+.task-html li.tk-done::before {
+  content: "☑";
+  color: rgb(52 211 153);
+}
+.task-html li.tk-done > p {
+  color: rgb(161 161 170);
+}
+.task-html li.tk > p {
+  margin: 0;
+}

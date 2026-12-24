@@ -1,0 +1,11 @@
+# Build the images from this checkout instead of pulling them:
+#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.build.yml --env-file deploy/.env up -d --build
+services:
+  ai-home:
+    image: ai-home:dev
+    build:
+      context: ..
+  agent:
+    image: ai-home-agent:dev
+    build:
+      context: ../agent
