@@ -10,7 +10,7 @@ on:
     branches: [main]
     tags: ["v*"]
     # Docs-only changes don't rebuild the images (tags always do).
-    paths-ignore: ["**.md", "docs/**", "LICENSE"]
+    paths-ignore: ["**.md", "docs/**", "LICENSE", "scripts/demo/**"]
   pull_request:
   workflow_dispatch:
 

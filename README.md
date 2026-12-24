@@ -25,11 +25,7 @@ with the ones running now, from your desk or your couch.
 - **Yours.** Self-hosted, on your subscriptions and your machines. The hub
   never sees model credentials, and the archive stays on your hub.
 
-<p>
-  <img src="docs/images/phone-list.png" width="24%" alt="Sessions on a phone">
-  <img src="docs/images/phone-session.png" width="24%" alt="A session on a phone">
-  <img src="docs/images/usage.png" width="50%" alt="Usage across machines and models">
-</p>
+![Usage across machines and models](docs/images/usage.png)
 
 ![Settings: one base prompt, skills and MCP servers for every harness](docs/images/settings.png)
 
@@ -50,6 +46,12 @@ with the ones running now, from your desk or your couch.
   machine's login needs renewing. Tapping one opens that session. While AI
   Home is on screen anywhere, it stays quiet (the unread badges carry it). On iPhone they work from the home-screen
   app; everywhere they need HTTPS (or `localhost`).
+
+<p>
+  <img src="docs/images/phone-list.png" width="32%" alt="Sessions on a phone">
+  <img src="docs/images/phone-session.png" width="32%" alt="A session on a phone">
+  <img src="docs/images/phone-accounts.png" width="32%" alt="Signing machines in to Claude and Codex from a phone">
+</p>
 
 ## How it works
 
