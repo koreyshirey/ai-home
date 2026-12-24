@@ -35,6 +35,22 @@ with the ones running now, from your desk or your couch.
 
 <sub>Screenshots use made-up data (`scripts/demo/screenshots.sh`).</sub>
 
+## Desktop and phone
+
+- **Desktop:** any modern browser (Chrome, Edge, Firefox, Safari). A full
+  layout with the session list, the chat and a right pane for files,
+  artifacts, commits and a terminal; keyboard shortcuts throughout. Chrome
+  and Edge can also install it as an app window.
+- **Phone:** add it to your home screen (iPhone: Safari → Share → Add to Home
+  Screen; Android: Chrome → Install app). It runs full-screen like a native
+  app, with a layout made for one hand: swipe a session to archive it, attach
+  photos from the camera, dictate (with the dictation plugin).
+- **Notifications** on every device you turn them on for: a turn finished, a
+  session is waiting on you (a permission prompt or a question), or a
+  machine's login needs renewing. Tapping one opens that session. While AI
+  Home is on screen anywhere, it stays quiet (the unread badges carry it). On iPhone they work from the home-screen
+  app; everywhere they need HTTPS (or `localhost`).
+
 ## How it works
 
 You bring the subscription (Claude Pro/Max, a ChatGPT plan with Codex, or
