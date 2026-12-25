@@ -27,8 +27,15 @@ running sessions need no open port.
 mkdir ai-home && cd ai-home
 curl -fsSLO https://raw.githubusercontent.com/koreyshirey/ai-home/main/deploy/docker-compose.yml
 echo "AIHOME_AGENT_TOKEN=$(openssl rand -hex 32)" > .env
+mkdir -p data && sudo chown 1000:1000 data
 docker compose up -d
 ```
+
+The hub runs as UID/GID 1000 and stores its state in `./data`; keep that
+directory owned by 1000:1000. The published Compose file binds to localhost by
+default. If another device on your LAN or VPN needs access, set
+`AIHOME_BIND=<that server's LAN or VPN address>` in `.env` and put HTTPS in
+front of it. Do not bind the hub to `0.0.0.0` on an internet-reachable host.
 
 This pulls two images from GitHub Container Registry (`ghcr.io`, amd64 and
 arm64): the hub, and an agent with Node, git, Claude Code and Codex. Sessions
@@ -58,9 +65,9 @@ AIHOME_RP_ID=ai.example.com   # the hostname you open; see "HTTPS" below
 AIHOME_TZ=Europe/Berlin
 ```
 
-The hub publishes port 8893 and keeps all data in `./data` (mounted at
-`/appdata`). Change the `ports:` line to bind a single address, e.g.
-`127.0.0.1:8893:8893` behind a reverse proxy.
+The hub keeps all data in `./data` (mounted at `/appdata`). The default bind is
+`127.0.0.1:8893`; for a LAN/VPN reverse proxy, set `AIHOME_BIND` to the
+specific address that proxy reaches. Keep `data/` owned by UID/GID 1000.
 
 Worked if `curl -s localhost:8893/api/me` prints `{"error":"unauthorized","setup":true,…}`.
 `agents DISABLED` in `docker logs ai-home` means the token did not reach the container.

@@ -14,7 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Claude Code CLI (sign-in and status checks; the SDK brings its own runtime).
 # Codex comes bundled with the agent's dependencies.
-RUN npm install -g @anthropic-ai/claude-code && npm cache clean --force
+RUN npm install -g @anthropic-ai/claude-code@2.1.357 && npm cache clean --force
 
 WORKDIR /app
 COPY package.json package-lock.json* ./

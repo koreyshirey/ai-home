@@ -75,8 +75,13 @@ images (amd64 and arm64); sessions run in the agent's container.
 mkdir ai-home && cd ai-home
 curl -fsSLO https://raw.githubusercontent.com/koreyshirey/ai-home/main/deploy/docker-compose.yml
 echo "AIHOME_AGENT_TOKEN=$(openssl rand -hex 32)" > .env
+mkdir -p data && sudo chown 1000:1000 data
 docker compose up -d
 ```
+
+The hub listens on localhost by default. To make it reachable to another
+device, set `AIHOME_BIND` to the server's specific LAN or VPN address and use
+HTTPS; do not publish it on an internet-facing address.
 
 1. Open <http://localhost:8893> and create your account with the setup code
    from `docker logs ai-home` (or set `AIHOME_ADMIN_USER` /
@@ -106,10 +111,12 @@ shows up on its own. For HTTPS and a real hostname, see
 
 ## Security
 
-Anyone who can sign in can run commands on every connected machine as the
-agent's user. Keep the hub on a private network (LAN, Tailscale, WireGuard),
-use HTTPS and a passkey, and keep the agent token secret. Transcripts hold
-whatever sessions read, so protect and back up the hub's data directory.
+AI Home is a single-owner service, not a multi-user or team host. Anyone who
+can sign in has the same authority as the owner and can run commands on every
+connected machine as that agent's user. Keep the hub on a private network
+(LAN, Tailscale, WireGuard), use HTTPS and a passkey, and keep the agent token
+secret. Transcripts hold whatever sessions read, so protect and back up the
+hub's data directory.
 
 ## License
 

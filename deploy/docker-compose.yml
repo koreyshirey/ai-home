@@ -14,9 +14,9 @@ services:
     image: ${AIHOME_IMAGES:-ghcr.io/koreyshirey}/ai-home:${AIHOME_VERSION:-latest}
     restart: unless-stopped
     ports:
-      # Bind to one address (e.g. "127.0.0.1:8893:8893" behind a reverse
-      # proxy, or your LAN / VPN address). Never expose it to the internet.
-      - "8893:8893"
+      # Bind to one address (localhost by default, or a specific LAN / VPN
+      # address). Never bind to 0.0.0.0 or expose it to the internet.
+      - "${AIHOME_BIND:-127.0.0.1}:8893:8893"
     environment:
       # Shared secret every agent presents. Required: empty = no agent can connect.
       - AIHOME_AGENT_TOKEN=${AIHOME_AGENT_TOKEN:?set AIHOME_AGENT_TOKEN in .env}

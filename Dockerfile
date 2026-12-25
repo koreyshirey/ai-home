@@ -17,4 +17,5 @@ COPY --from=build /app/node_modules ./node_modules
 COPY package.json ./
 
 EXPOSE 8893
+USER 1000:1000
 CMD ["bun", "run", "server/index.ts"]
